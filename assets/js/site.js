@@ -11,7 +11,14 @@
   });
   var fixo = document.querySelector('[data-wa-fixo]');
   var rod = document.querySelector('.rodape');
-  if (fixo && rod && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { fixo.classList.toggle('oculto', es[0].isIntersecting); }).observe(rod);
+  // esconde o botão flutuante quando o rodapé ou o botão principal do topo da página estão na tela
+  var alvos = [rod, document.querySelector('.hero-botoes')].filter(Boolean);
+  if (fixo && alvos.length && 'IntersectionObserver' in window) {
+    var vis = new Set();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); });
+      fixo.classList.toggle('oculto', vis.size > 0);
+    });
+    alvos.forEach(function (a) { io.observe(a); });
   }
 })();
